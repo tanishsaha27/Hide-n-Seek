@@ -2,6 +2,8 @@ package com.hidenseek.hide_n_seek_backend;
 
 import com.jayway.jsonpath.JsonPath;
 import com.hidenseek.hide_n_seek_backend.auth.controller.AuthController;
+import com.hidenseek.hide_n_seek_backend.auth.security.ApiAccessDeniedHandler;
+import com.hidenseek.hide_n_seek_backend.auth.security.ApiAuthenticationEntryPoint;
 import com.hidenseek.hide_n_seek_backend.auth.security.JwtConfiguration;
 import com.hidenseek.hide_n_seek_backend.auth.security.SecurityConfig;
 import com.hidenseek.hide_n_seek_backend.auth.service.JwtService;
@@ -34,6 +36,8 @@ import org.springframework.test.web.servlet.MockMvc;
 @WebMvcTest(AuthController.class)
 @Import({
         SecurityConfig.class,
+        ApiAccessDeniedHandler.class,
+        ApiAuthenticationEntryPoint.class,
         JwtConfiguration.class,
         JwtService.class,
         GlobalExceptionHandler.class,
