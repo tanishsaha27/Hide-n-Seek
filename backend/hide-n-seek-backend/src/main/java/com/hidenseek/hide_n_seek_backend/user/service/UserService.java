@@ -8,7 +8,7 @@ import com.hidenseek.hide_n_seek_backend.user.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.hidenseek.hide_n_seek_backend.common.exception.UserNotFoundException;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -57,7 +57,7 @@ public class UserService {
 
         return userRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("User not found")
+                        new UserNotFoundException("User not found")
                 );
     }
 
