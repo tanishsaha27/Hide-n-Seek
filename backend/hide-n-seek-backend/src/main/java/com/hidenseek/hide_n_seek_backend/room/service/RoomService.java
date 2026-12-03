@@ -8,6 +8,7 @@ import com.hidenseek.hide_n_seek_backend.user.entity.User;
 import com.hidenseek.hide_n_seek_backend.user.service.UserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.*;
 
 @Service
@@ -18,7 +19,10 @@ public class RoomService {
     private final InviteCodeGenerator inviteCodeGenerator;
 
     public RoomService(GameRoomRepository roomRepository, RoomMemberRepository memberRepository, UserService userService, InviteCodeGenerator inviteCodeGenerator) {
-        this.roomRepository = roomRepository; this.memberRepository = memberRepository; this.userService = userService; this.inviteCodeGenerator = inviteCodeGenerator;
+        this.roomRepository = roomRepository;
+        this.memberRepository = memberRepository;
+        this.userService = userService;
+        this.inviteCodeGenerator = inviteCodeGenerator;
     }
 
     @Transactional
@@ -33,9 +37,12 @@ public class RoomService {
     public RoomResponse joinRoom(UUID userId, String inviteCode) {
         GameRoom room = roomRepository.findByInviteCodeForUpdate(inviteCode.trim().toUpperCase(Locale.ROOT))
                 .orElseThrow(() -> new RoomNotFoundException("Room not found"));
-        if (room.getStatus() != RoomStatus.WAITING) throw new RoomConflictException("This room is no longer accepting players");
-        if (memberRepository.findByRoomIdAndUserId(room.getId(), userId).isPresent()) throw new RoomConflictException("You are already in this room");
-        if (memberRepository.countByRoomId(room.getId()) >= room.getMaxPlayers()) throw new RoomConflictException("This room is full");
+        if (room.getStatus() != RoomStatus.WAITING)
+            throw new RoomConflictException("This room is no longer accepting players");
+        if (memberRepository.findByRoomIdAndUserId(room.getId(), userId).isPresent())
+            throw new RoomConflictException("You are already in this room");
+        if (memberRepository.countByRoomId(room.getId()) >= room.getMaxPlayers())
+            throw new RoomConflictException("This room is full");
         memberRepository.save(new RoomMember(room, userService.getUserById(userId)));
         return response(room, memberRepository.findAllByRoomIdOrderByJoinedAtAsc(room.getId()));
     }
@@ -50,7 +57,8 @@ public class RoomService {
     @Transactional
     public RoomResponse setReady(UUID userId, UUID roomId, boolean ready) {
         GameRoom room = roomRepository.findByIdForUpdate(roomId).orElseThrow(() -> new RoomNotFoundException("Room not found"));
-        if (room.getStatus() != RoomStatus.WAITING) throw new RoomConflictException("Readiness can only be changed while the room is waiting");
+        if (room.getStatus() != RoomStatus.WAITING)
+            throw new RoomConflictException("Readiness can only be changed while the room is waiting");
         RoomMember member = ensureMember(roomId, userId);
         member.setReady(ready);
         return response(room, memberRepository.findAllByRoomIdOrderByJoinedAtAsc(roomId));
@@ -59,7 +67,8 @@ public class RoomService {
     @Transactional
     public void leaveRoom(UUID userId, UUID roomId) {
         GameRoom room = roomRepository.findByIdForUpdate(roomId).orElseThrow(() -> new RoomNotFoundException("Room not found"));
-        if (room.getStatus() != RoomStatus.WAITING) throw new RoomConflictException("You cannot leave a room after it has started");
+        if (room.getStatus() != RoomStatus.WAITING)
+            throw new RoomConflictException("You cannot leave a room after it has started");
         RoomMember member = ensureMember(roomId, userId);
         List<RoomMember> members = memberRepository.findAllByRoomIdOrderByJoinedAtAsc(roomId);
         memberRepository.delete(member);

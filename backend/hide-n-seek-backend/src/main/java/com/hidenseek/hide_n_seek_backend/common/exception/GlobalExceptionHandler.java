@@ -18,15 +18,34 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
+
 import com.hidenseek.hide_n_seek_backend.room.exception.RoomAccessDeniedException;
 import com.hidenseek.hide_n_seek_backend.room.exception.RoomConflictException;
 import com.hidenseek.hide_n_seek_backend.room.exception.RoomNotFoundException;
+import com.hidenseek.hide_n_seek_backend.match.exception.MatchAccessDeniedException;
+import com.hidenseek.hide_n_seek_backend.match.exception.MatchConflictException;
+import com.hidenseek.hide_n_seek_backend.match.exception.MatchNotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger log =
             LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(MatchNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleMatchNotFound(MatchNotFoundException ex, HttpServletRequest request) {
+        return error(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(MatchConflictException.class)
+    public ResponseEntity<ErrorResponse> handleMatchConflict(MatchConflictException ex, HttpServletRequest request) {
+        return error(HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(MatchAccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleMatchAccessDenied(MatchAccessDeniedException ex, HttpServletRequest request) {
+        return error(HttpStatus.FORBIDDEN, ex.getMessage(), request);
+    }
 
     @ExceptionHandler(RoomNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleRoomNotFound(RoomNotFoundException ex, HttpServletRequest request) {
@@ -150,6 +169,7 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(response);
     }
+
     // Handle user not found
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleUserNotFound(

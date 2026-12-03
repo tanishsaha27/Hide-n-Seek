@@ -2,6 +2,7 @@ package com.hidenseek.hide_n_seek_backend.room.service;
 
 import com.hidenseek.hide_n_seek_backend.room.repository.GameRoomRepository;
 import org.springframework.stereotype.Component;
+
 import java.security.SecureRandom;
 
 @Component
@@ -11,7 +12,9 @@ public class InviteCodeGenerator {
     private final SecureRandom random = new SecureRandom();
     private final GameRoomRepository roomRepository;
 
-    public InviteCodeGenerator(GameRoomRepository roomRepository) { this.roomRepository = roomRepository; }
+    public InviteCodeGenerator(GameRoomRepository roomRepository) {
+        this.roomRepository = roomRepository;
+    }
 
     public String nextAvailableCode() {
         for (int attempt = 0; attempt < 10; attempt++) {

@@ -1,0 +1,14 @@
+{
+  "info": {"name":"Hide n Seek API","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "item": [
+    {"name":"Register","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"username\": \"player1\",\n  \"email\": \"player1@example.com\",\n  \"password\": \"password123\"\n}"},"url":"{{baseUrl}}/auth/register"}},
+    {"name":"Login","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"email\": \"player1@example.com\",\n  \"password\": \"password123\"\n}"},"url":"{{baseUrl}}/auth/login"},"event":[{"listen":"test","script":{"exec":["pm.environment.set('accessToken', pm.response.json().accessToken);"]}}]},
+    {"name":"Create room","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{accessToken}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"maxPlayers\": 4\n}"},"url":"{{baseUrl}}/rooms"},"event":[{"listen":"test","script":{"exec":["const room = pm.response.json(); pm.environment.set('roomId', room.id); pm.environment.set('inviteCode', room.inviteCode);"]}}]},
+    {"name":"Join room","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{accessToken}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"inviteCode\": \"{{inviteCode}}\"\n}"},"url":"{{baseUrl}}/rooms/join"}},
+    {"name":"View room","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{accessToken}}"}],"url":"{{baseUrl}}/rooms/{{roomId}}"}},
+    {"name":"Set ready","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{accessToken}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"ready\": true\n}"},"url":"{{baseUrl}}/rooms/{{roomId}}/ready"}},
+    {"name":"Leave room","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{accessToken}}"}],"url":"{{baseUrl}}/rooms/{{roomId}}/leave"}},
+    {"name":"Start match","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{accessToken}}"}],"url":"{{baseUrl}}/rooms/{{roomId}}/start"},"event":[{"listen":"test","script":{"exec":["pm.environment.set('matchId', pm.response.json().matchId);"]}}]},
+    {"name":"Match snapshot","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{accessToken}}"}],"url":"{{baseUrl}}/matches/{{matchId}}"}}
+  ]
+}

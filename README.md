@@ -2,7 +2,7 @@
 
 > A real-world, location-based multiplayer hide-and-seek game with live GPS updates, dynamic safe zones, and real-time gameplay.
 
-**Project status:** Phase 0 — Planning and Low-Level Design  
+**Project status:** Phase 1 complete; Phase 2 game-engine implementation in progress.  
 **Initial platform:** Android / iOS  
 **Backend:** Java + Spring Boot  
 **Architecture:** Modular monolith
@@ -48,7 +48,7 @@ The application combines:
 - Geospatial calculations for safe-zone and location validation.
 - Multiplayer room and match management.
 
-> **Important:** This repository currently documents the planned design. Features listed below are intended functionality and should not be considered implemented until their corresponding development milestone is completed.
+> **Important:** Authentication, JWT authorization, database migrations, private-room lobby APIs, the initial match lifecycle, authenticated WebSocket location ingestion, and QR-token catch validation are implemented in the backend. Physical-device testing, map integration, and reliability hardening remain in progress.
 
 ## How the Game Works
 
