@@ -1,0 +1,68 @@
+openapi: 3.0.3
+info:
+  title: Hide n Seek API
+  version: 0.1.0
+servers:
+  - url: /api/v1
+paths:
+  /auth/register:
+    post:
+      summary: Register a player
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/RegisterRequest'}}}}
+      responses: {'201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}, '400': {$ref: '#/components/responses/BadRequest'}, '409': {$ref: '#/components/responses/Conflict'}}
+  /auth/login:
+    post:
+      summary: Authenticate and receive a JWT
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/LoginRequest'}}}}
+      responses: {'200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/AuthResponse'}}}}, '401': {$ref: '#/components/responses/Unauthorized'}}
+  /users/me:
+    get: {security: [{bearerAuth: []}], responses: {'200': {description: Current player, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}, '401': {$ref: '#/components/responses/Unauthorized'}}}
+  /rooms:
+    post:
+      security: [{bearerAuth: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/CreateRoomRequest'}}}}
+      responses: {'201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/Room'}}}}, '400': {$ref: '#/components/responses/BadRequest'}}
+  /rooms/join:
+    post:
+      security: [{bearerAuth: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/JoinRoomRequest'}}}}
+      responses: {'200': {description: Joined, content: {application/json: {schema: {$ref: '#/components/schemas/Room'}}}}, '404': {$ref: '#/components/responses/NotFound'}, '409': {$ref: '#/components/responses/Conflict'}}
+  /rooms/{roomId}:
+    get:
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/RoomId'}]
+      responses: {'200': {description: Room, content: {application/json: {schema: {$ref: '#/components/schemas/Room'}}}}, '403': {$ref: '#/components/responses/Forbidden'}}
+  /rooms/{roomId}/ready:
+    post:
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/RoomId'}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [ready], properties: {ready: {type: boolean}}}}}}
+      responses: {'200': {description: Updated room, content: {application/json: {schema: {$ref: '#/components/schemas/Room'}}}}}
+  /rooms/{roomId}/start:
+    post:
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/RoomId'}]
+      responses: {'201': {description: Match started, content: {application/json: {schema: {$ref: '#/components/schemas/MatchSnapshot'}}}}, '403': {$ref: '#/components/responses/Forbidden'}, '409': {$ref: '#/components/responses/Conflict'}}
+  /matches/{matchId}:
+    get:
+      security: [{bearerAuth: []}]
+      parameters: [{name: matchId, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses: {'200': {description: Authorized match snapshot, content: {application/json: {schema: {$ref: '#/components/schemas/MatchSnapshot'}}}}, '403': {$ref: '#/components/responses/Forbidden'}}
+components:
+  securitySchemes: {bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}}
+  parameters: {RoomId: {name: roomId, in: path, required: true, schema: {type: string, format: uuid}}}
+  responses:
+    BadRequest: {description: Invalid request}
+    Unauthorized: {description: Missing or invalid JWT}
+    Forbidden: {description: Caller is not authorized}
+    NotFound: {description: Resource not found}
+    Conflict: {description: State conflict}
+  schemas:
+    RegisterRequest: {type: object, required: [username, email, password], properties: {username: {type: string}, email: {type: string, format: email}, password: {type: string, format: password}}}
+    LoginRequest: {type: object, required: [email, password], properties: {email: {type: string, format: email}, password: {type: string, format: password}}}
+    CreateRoomRequest: {type: object, required: [maxPlayers], properties: {maxPlayers: {type: integer, minimum: 4, maximum: 8}}}
+    JoinRoomRequest: {type: object, required: [inviteCode], properties: {inviteCode: {type: string, pattern: '^[A-Za-z0-9]{6}$'}}}
+    User: {type: object, properties: {id: {type: string, format: uuid}, username: {type: string}, email: {type: string}, createdAt: {type: string, format: date-time}}}
+    AuthResponse: {type: object, properties: {accessToken: {type: string}, tokenType: {type: string}, expiresIn: {type: integer}, user: {$ref: '#/components/schemas/User'}}}
+    Room: {type: object, properties: {id: {type: string, format: uuid}, inviteCode: {type: string}, hostUserId: {type: string, format: uuid}, status: {type: string}, maxPlayers: {type: integer}, members: {type: array, items: {type: object}}}}
+    MatchSnapshot: {type: object, properties: {matchId: {type: string, format: uuid}, roomId: {type: string, format: uuid}, status: {type: string}, yourRole: {type: string}, yourStatus: {type: string}, phaseEndsAt: {type: string, format: date-time}, zoneRadiusMeters: {type: number}, activePlayers: {type: integer}, winnerRole: {type: string, nullable: true}}}
